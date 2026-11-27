@@ -64,7 +64,7 @@ terminal = [
 [open]
 rules = [
 	# Folder
-	{ url = "*/", use = [ "edit", "terminal", "open", "terminal", "reveal" ] },
+	{ url = "*/", use = [ "terminal", "edit", "open", "terminal", "reveal" ] },
 	# Text
 	{ mime = "text/*", use = [ "edit", "reveal" ] },
 	# Image
