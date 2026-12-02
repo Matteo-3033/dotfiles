@@ -1,2 +1,6 @@
 [tabs]
+active   = { fg = "black", bg = "blue", bold = true }
 inactive = { fg = "#e5e9f0", bg = "#3b4252" }
+
+[mgr]
+count_selected = { fg = "black", bg = "blue" }
