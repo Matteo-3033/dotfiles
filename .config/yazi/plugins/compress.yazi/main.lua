@@ -2,16 +2,23 @@ local get_state = ya.sync(function()
 	local active = cx.active
 	local cwd = tostring(active.current.cwd)
 	local paths = {}
+	local first_is_dir = false
 
-	for _, url in pairs(active.selected) do
+	for _, file in pairs(active.selected) do
+		if #paths == 0 then
+			first_is_dir = file.cha and file.cha.is_dir or false
+		end
+		local url = file.url or file
 		paths[#paths + 1] = tostring(url)
 	end
 
 	if #paths == 0 and active.current.hovered then
-		paths[1] = tostring(active.current.hovered.url)
+		local h = active.current.hovered
+		first_is_dir = h.cha and h.cha.is_dir or false
+		paths[1] = tostring(h.url)
 	end
 
-	return cwd, paths
+	return cwd, paths, first_is_dir
 end)
 
 local function to_relative(cwd, path)
@@ -43,28 +50,28 @@ local function has_supported_ext(name)
 	return false
 end
 
-local function build_command(archive_name, items)
+local function build_command(archive_name)
 	if archive_name:match("%.zip$") then
-		return "zip", { "-r", archive_name }, items
+		return "zip", { "-r", archive_name }
 	elseif archive_name:match("%.tar%.gz$") or archive_name:match("%.tgz$") then
-		return "tar", { "-czf", archive_name }, items
+		return "tar", { "-czf", archive_name }
 	elseif archive_name:match("%.tar%.xz$") or archive_name:match("%.txz$") then
-		return "tar", { "-cJf", archive_name }, items
+		return "tar", { "-cJf", archive_name }
 	elseif archive_name:match("%.tar%.zst$") then
-		return "tar", { "--zstd", "-cf", archive_name }, items
+		return "tar", { "--zstd", "-cf", archive_name }
 	elseif archive_name:match("%.tar%.bz2$") or archive_name:match("%.tbz2$") then
-		return "tar", { "-cjf", archive_name }, items
+		return "tar", { "-cjf", archive_name }
 	elseif archive_name:match("%.tar$") then
-		return "tar", { "-cf", archive_name }, items
+		return "tar", { "-cf", archive_name }
 	elseif archive_name:match("%.7z$") then
-		return "7z", { "a", archive_name }, items
+		return "7z", { "a", archive_name }
 	end
 	return nil
 end
 
 return {
 	entry = function()
-		local cwd, paths = get_state()
+		local cwd, paths, first_is_dir = get_state()
 		if #paths == 0 then
 			return ya.notify({
 				title = "Compress",
@@ -77,6 +84,9 @@ return {
 		local default_name = "archive.zip"
 		if #paths == 1 then
 			local single = paths[1]:gsub("/+$", ""):match("([^/]+)$") or "archive"
+			if not first_is_dir then
+				single = single:match("^(.+)%.[^%.]+$") or single
+			end
 			default_name = single .. ".zip"
 		end
 
@@ -99,7 +109,7 @@ return {
 			items[#items + 1] = to_relative(cwd, p)
 		end
 
-		local bin, args, targets = build_command(archive_name, items)
+		local bin, args = build_command(archive_name)
 		if not bin then
 			return ya.notify({
 				title = "Compress",
@@ -109,9 +119,26 @@ return {
 			})
 		end
 
-		local output, err = Command(bin):arg(args):arg(targets):cwd(cwd):output()
+		local cmd = Command(bin):cwd(cwd)
+		for _, a in ipairs(args) do
+			cmd = cmd:arg(a)
+		end
+		for _, t in ipairs(items) do
+			cmd = cmd:arg(t)
+		end
+
+		local output, err = cmd:output()
 		if err or not output or not output.status.success then
-			local msg = err and tostring(err) or (output and output.stderr ~= "" and output.stderr or "Unknown error")
+			local msg = err and tostring(err) or ""
+			if msg == "" and output then
+				if output.stderr ~= "" then
+					msg = output.stderr
+				elseif output.stdout ~= "" then
+					msg = output.stdout
+				else
+					msg = "Exit code: " .. tostring(output.status.code)
+				end
+			end
 			return ya.notify({
 				title = "Compress failed",
 				content = msg,
