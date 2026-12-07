@@ -6,7 +6,7 @@ return {
 	config = function()
 		local Terminal = require("toggleterm.terminal").Terminal
 
-		-- terminale persistente id=1, float, start in insert
+		-- Persistent floating terminal (id=1), starts in insert mode
 		local float_term = Terminal:new({
 			id = 1,
 			direction = "float",
@@ -20,10 +20,10 @@ return {
 			vim.cmd("startinsert")
 		end
 
-		-- mapping normal mode
+		-- Normal mode mapping
 		-- vim.keymap.set("n", "<leader>tt", toggle_smart, { desc = "Toggle smart floating terminal" })
 		--
-		-- -- mapping terminal mode: torna in normal mode e richiama toggle
+		-- -- Terminal mode mapping: switch to normal mode and toggle
 		-- vim.keymap.set(
 		-- 	"t",
 		-- 	"<leader>tt",

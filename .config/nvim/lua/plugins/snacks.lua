@@ -94,7 +94,7 @@ return {
 			},
 			scope = {
 				enabled = true, -- enable highlighting the current scope
-				-- Sync scope detection: avoids a treesitter/highlighter race on buffer enter that can hang/crash nvim (previously fixed, lost in a62a79f).
+				-- Sync scope detection to avoid a treesitter/highlighter race on buffer enter
 				async = false,
 				priority = 200,
 				char = "│",
@@ -128,8 +128,7 @@ return {
 		input = { enabled = true },
 		picker = {
 			enabled = true,
-			-- replaces `vim.ui.select` (code action menu, etc.) in place of the
-			-- telescope-ui-select extension.
+			-- Replace `vim.ui.select` (instead of telescope-ui-select)
 			ui_select = true,
 			-- Esc closes the picker instead of just leaving insert mode
 			win = {
@@ -144,20 +143,17 @@ return {
 						explorer_find_files = function()
 							Snacks.picker.files()
 						end,
-						-- Returns focus to the document window, leaving the explorer
-						-- open in the background (the picker is not closed).
+						-- Focus document without closing explorer
 						explorer_focus_main = function(picker)
 							vim.api.nvim_set_current_win(picker.main)
 						end,
-						-- Closes the explorer. Overrides the default "<c-n>"
+						-- Close explorer (overrides default <c-n>)
 						explorer_toggle = function(picker)
 							picker:close()
 						end,
 					},
 					win = {
-						-- The explorer starts focused on the list (not the input),
-						-- but if the user opens the search box ("/" or "i") we want
-						-- the same behavior there too.
+						-- Match list keymaps when searching in the explorer input
 						input = {
 							keys = {
 								["<Esc>"] = { "explorer_focus_main", mode = { "n", "i" } },
@@ -166,22 +162,13 @@ return {
 						},
 						list = {
 							keys = {
-								-- <C-p> in the explorer defaults to "list_up" (inherited
-								-- from the base picker keymaps); here it behaves like in
-								-- a document: opens Find Files, without closing the explorer.
+								-- Open file picker from explorer (overrides default list_up)
 								["<c-p>"] = "explorer_find_files",
-								-- <C-w>w would by default cycle all the way to the
-								-- explorer's input window (search box); here it goes
-								-- straight back to the document window, leaving the
-								-- explorer open.
+								-- Jump directly back to document (skip explorer input)
 								["<c-w>w"] = "explorer_focus_main",
-								-- Esc by default closes the explorer (like any other
-								-- picker); here it just returns to the document,
-								-- leaving it open.
+								-- Focus document without closing explorer
 								["<Esc>"] = "explorer_focus_main",
-								-- <C-n> defaults to "list_down"; overridden here to close
-								-- the explorer, so the global <C-n> toggle keymap works
-								-- from inside the explorer too.
+								-- Close explorer so global <C-n> toggle works inside it
 								["<c-n>"] = "explorer_toggle",
 							},
 						},
@@ -261,23 +248,8 @@ return {
 	},
 	config = function(_, opts)
 		require("snacks").setup(opts)
-		-- Work around a known snacks.nvim bug (upstream issue #2634, closed as
-		-- wontfix): once an image buffer is hidden (switching to another
-		-- buffer/window) its kitty graphics placement doesn't reliably come
-		-- back when the buffer becomes visible again — the placeholder text
-		-- redraws but the actual pixels don't. Forcing a clean + reattach
-		-- (equivalent to `:edit!`) re-sends the image data and placement from
-		-- scratch.
-		--
-		-- This must be debounced per-buffer: a plain BufEnter callback fires
-		-- more than once for a single "switch back to this buffer" action
-		-- (e.g. the initial FileType-driven attach plus our own BufEnter,
-		-- or repeated BufEnter from other plugins/window churn). Each
-		-- overlapping clean()+attach() cancels the previous cycle's
-		-- in-flight conversion before it can render, so the buffer gets
-		-- stuck showing the "loading …" placeholder forever. Collapsing
-		-- bursts into a single reattach, run after things settle, avoids
-		-- that race while still fixing the original disappearing-image bug.
+		-- Workaround for snacks.nvim #2634: kitty images vanish when switching back to a hidden buffer.
+		-- Debounce per-buffer BufEnter clean()+attach() so rapid bursts don't cancel in-flight renders.
 		local reload_timers = {} ---@type table<number, uv.uv_timer_t>
 		vim.api.nvim_create_autocmd("BufEnter", {
 			group = vim.api.nvim_create_augroup("snacks-image-reload-fix", { clear = true }),
@@ -303,11 +275,7 @@ return {
 							return
 						end
 						Snacks.image.placement.clean(ev.buf)
-						-- clean() asks the terminal to delete the image, but snacks keeps
-						-- `img.sent = true`, so the following attach only re-places a
-						-- now-missing image: it flashes (or never shows) and vanishes.
-						-- herdr's own kitty graphics store makes this deterministic.
-						-- Mark it unsent so the data is transmitted again.
+						-- clean() removes the terminal image while img.sent stays true; reset it to retransmit.
 						local ok, img = pcall(Snacks.image.image.new, vim.api.nvim_buf_get_name(ev.buf))
 						if ok and img then
 							img.sent = false

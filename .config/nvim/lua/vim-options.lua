@@ -71,7 +71,7 @@ vim.keymap.set("i", "<C-Del>", delete_word_after, {
 -- Inline errors
 vim.diagnostic.config({
 	virtual_text = {
-		prefix = "●", -- o '■', '▶', '»', oppure lascia vuoto ""
+		prefix = "●", -- e.g. '■', '▶', '»', or ""
 		spacing = 2,
 	},
 	signs = true,
