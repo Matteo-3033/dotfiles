@@ -58,16 +58,19 @@ download = [
 	{ run = "ya emit download %S",        desc = "Download" },
 ]
 terminal = [
-    { run = "sh -c 'kitty --directory \"$0\"' %s", desc = "Terminal" }
+    { run = "sh -c 'kitty --directory \"$0\"' %s", orphan = true, desc = "Terminal" }
 ]
 compress = [
 	{ run = "ya emit plugin compress", desc = "Compress" },
+]
+ai = [
+    { run = "sh -c 'cd \"$0\" && exec agy' %s", block = true, desc = "AI" }
 ]
 
 [open]
 rules = [
 	# Folder
-	{ url = "*/", use = [ "terminal", "edit", "open", "terminal", "compress", "reveal" ] },
+	{ url = "*/", use = [ "terminal", "edit", "ai", "compress", "reveal" ] },
 	# Text
 	{ mime = "text/*", use = [ "edit", "compress", "reveal" ] },
 	# Image
