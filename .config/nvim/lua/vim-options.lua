@@ -41,6 +41,33 @@ vim.cmd(":map <Down> <Nop>")
 vim.keymap.set("n", "<leader>o", "o<Esc>", { desc = "New line below" })
 vim.keymap.set("n", "<leader>O", "O<Esc>", { desc = "New line above" })
 
+-- Delete whole words in insert mode (Ctrl+Backspace / Ctrl+Del)
+local function delete_word_after()
+	local pos = vim.api.nvim_win_get_cursor(0)
+	local row, col = pos[1], pos[2]
+	local line = vim.api.nvim_get_current_line()
+	if col >= #line then
+		if row < vim.api.nvim_buf_line_count(0) then
+			return vim.keycode("<C-g>u<Del>")
+		end
+		return ""
+	end
+	local rest = line:sub(col + 1)
+	local match = vim.fn.matchstr(rest, [[\v^\s*(\k+|(\k@!\S)+)|^\s+]])
+	if match == "" then
+		return ""
+	end
+	return vim.keycode("<C-g>u") .. string.rep(vim.keycode("<Del>"), vim.fn.strchars(match))
+end
+
+vim.keymap.set("i", "<C-BS>", "<C-g>u<C-w>", { desc = "Delete word before cursor" })
+vim.keymap.set("i", "<C-h>", "<C-g>u<C-w>", { desc = "Delete word before cursor" })
+vim.keymap.set("i", "<C-Del>", delete_word_after, {
+	expr = true,
+	replace_keycodes = false,
+	desc = "Delete word after cursor",
+})
+
 -- Inline errors
 vim.diagnostic.config({
 	virtual_text = {
