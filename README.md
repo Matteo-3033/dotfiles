@@ -91,7 +91,11 @@ Before proceeding with the installation, ensure the following dependencies are i
     nvm use 20
     npm install -g neovim
     ```
-4. Open Neovim to install required plugins:
+4. Install Rust:
+    ```bash
+    rustup component add rust-analyzer
+    ```
+5. Open Neovim to install required plugins:
     ```bash
     nvim
     ```
