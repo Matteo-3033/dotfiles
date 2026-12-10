@@ -4,7 +4,6 @@ return {
         dependencies = {
             "rcarriga/nvim-dap-ui",
             "theHamsta/nvim-dap-virtual-text",
-            "tpope/vim-fugitive",
             "nvim-neotest/nvim-nio",
         },
         config = function()
@@ -37,6 +36,8 @@ return {
             vim.keymap.set("n", "<Leader>dc", ":DapContinue<CR>", { desc = "Continue" })
             vim.keymap.set("n", "<Leader>dt", ":DapTerminate<CR>", { desc = "Terminate" })
             vim.keymap.set("n", "<Leader>do", ":DapStepOver<CR>", { desc = "Step Over" })
+            vim.keymap.set("n", "<Leader>di", ":DapStepInto<CR>", { desc = "Step Into" })
+            vim.keymap.set("n", "<Leader>dO", ":DapStepOut<CR>", { desc = "Step Out" })
             vim.api.nvim_set_keymap(
                 "n",
                 "<Leader>dd",

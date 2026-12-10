@@ -1,4 +1,4 @@
--- Sintax highlighting and indentation based on language
+-- Syntax highlighting and indentation based on language
 return {
 	"nvim-treesitter/nvim-treesitter",
 	build = ":TSUpdate",
@@ -27,20 +27,15 @@ return {
 				"vue",
 				"regex",
 			},
-			-- Skip `latex` (slow CLI rebuild; highlighting disabled) and `markdown`/`markdown_inline`
+			-- Keep Neovim's bundled `markdown`/`markdown_inline` parsers and skip `latex`
 			ignore_install = { "latex", "markdown", "markdown_inline" },
 			highlight = { enable = true, disable = { "latex" } },
 			indent = { enable = true },
-			rainbow = {
-				enable = true,
-				extended_mode = true,
-				max_file_lines = nil,
-			},
 		})
 
-		-- Folding
-		vim.wo.foldmethod = "expr"
-		vim.wo.foldexpr = "nvim_treesitter#foldexpr()"
-		vim.wo.foldlevel = 99
+		-- Folding (native Neovim Treesitter foldexpr)
+		vim.opt.foldmethod = "expr"
+		vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+		vim.opt.foldlevel = 99
 	end,
 }

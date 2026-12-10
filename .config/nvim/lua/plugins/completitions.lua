@@ -1,111 +1,70 @@
--- Auto complete suggestions
+-- Autocompletion (blink.cmp + LuaSnip)
 return {
-    {
-        "hrsh7th/cmp-nvim-lsp",
-    },
-    {
-        "hrsh7th/cmp-buffer",
-    },
-    {
-        "hrsh7th/cmp-nvim-lsp-signature-help",
-    },
-    {
-        "hrsh7th/cmp-nvim-lua",
-    },
-    {
-        "hrsh7th/cmp-path",
-    },
-    {
-        "hrsh7th/cmp-vsnip",
-    },
-    {
-        "hrsh7th/vim-vsnip",
-    },
-    {
-        "L3MON4D3/LuaSnip",
-        dependencies = {
-            "saadparwaiz1/cmp_luasnip",
-            "rafamadriz/friendly-snippets",
-        },
-    },
-    {
-        "hrsh7th/nvim-cmp",
-        dependencies = {
-            "L3MON4D3/LuaSnip",
-            "saadparwaiz1/cmp_luasnip",
-        },
-        config = function()
-            local cmp = require("cmp")
-            require("luasnip.loaders.from_vscode").lazy_load()
-
-            vim.api.nvim_set_hl(0, "CmpGhostText", { link = "Comment", default = true })
-
-            cmp.setup({
-                snippet = {
-                    expand = function(args)
-                        require("luasnip").lsp_expand(args.body)
-                    end,
-                },
-                window = {
-                    completion = cmp.config.window.bordered(),
-                    documentation = cmp.config.window.bordered(),
-                },
-                mapping = cmp.mapping.preset.insert({
-                    ["<C-p>"] = cmp.mapping.select_prev_item(),
-                    ["<C-n>"] = cmp.mapping.select_next_item(),
-                    -- ["<S-Tab>"] = cmp.mapping.select_prev_item(),
-                    -- ["<Tab>"] = cm-- p.mapping.select_next_item(),
-                    ["<C-b>"] = cmp.mapping.scroll_docs(-4),
-                    ["<C-f>"] = cmp.mapping.scroll_docs(4),
-                    ["<C-Space>"] = cmp.mapping.complete(),
-                    ["<C-e>"] = cmp.mapping.close(),
-                    ["<CR>"] = cmp.mapping.confirm({
-                        behavior = cmp.ConfirmBehavior.Insert,
-                        select = true,
-                    }),
-                }),
-                sources = cmp.config.sources({
-                    { name = "path" },          -- file paths
-                    { name = "nvim_lsp",               keyword_length = 3 }, -- from language server
-                    { name = "nvim_lsp_signature_help" }, -- display function signatures with current parameter emphasized
-                    { name = "nvim_lua",               keyword_length = 2 }, -- complete neovim's Lua runtime API such vim.lsp.*
-                    { name = "buffer",                 keyword_length = 2 }, -- source current buffer
-                    { name = "vsnip",                  keyword_length = 2 }, -- nvim-cmp source for vim-vsnip
-                    { name = "calc" },          -- simple calculator
-                    { name = "luasnip" },       -- code snippets
-                }),
-                formatting = {
-                    fields = { "menu", "abbr", "kind" },
-                    format = function(entry, item)
-                        local menu_icon = {
-                            nvim_lsp = "λ",
-                            vsnip = "⋗",
-                            buffer = "Ω",
-                            path = "🖫",
-                        }
-                        item.menu = menu_icon[entry.source.name]
-                        return item
-                    end,
-                },
-            })
-
-            -- Completion menu behavior (:help completeopt)
-            vim.opt.completeopt = { "menuone", "noselect", "noinsert" }
-            vim.opt.shortmess = vim.opt.shortmess + { c = true }
-            vim.opt.updatetime = 300
-        end,
-    },
-    {
-        "windwp/nvim-autopairs",
-        config = function()
-            require("nvim-autopairs").setup({
-                fast_wrap = {},
-                disable_filetype = { "snacks_picker_input", "vim" },
-            })
-
-            -- setup cmp for autopairs
-            local cmp_autopairs = require("nvim-autopairs.completion.cmp")
-            require("cmp").event:on("confirm_done", cmp_autopairs.on_confirm_done())
-        end,
-    },
+	{
+		"L3MON4D3/LuaSnip",
+		version = "v2.*",
+		dependencies = {
+			"rafamadriz/friendly-snippets",
+		},
+		config = function()
+			require("luasnip.loaders.from_vscode").lazy_load()
+		end,
+	},
+	{
+		"saghen/blink.cmp",
+		version = "1.*",
+		dependencies = {
+			"L3MON4D3/LuaSnip",
+			"rafamadriz/friendly-snippets",
+		},
+		event = "InsertEnter",
+		---@module 'blink.cmp'
+		---@type blink.cmp.Config
+		opts = {
+			snippets = { preset = "luasnip" },
+			keymap = {
+				preset = "none",
+				["<C-p>"] = { "select_prev", "fallback" },
+				["<C-n>"] = { "select_next", "fallback" },
+				["<Up>"] = { "select_prev", "fallback" },
+				["<Down>"] = { "select_next", "fallback" },
+				["<CR>"] = { "accept", "fallback" },
+				["<C-Space>"] = { "show", "show_documentation", "hide_documentation" },
+				["<C-e>"] = { "hide", "fallback" },
+				["<C-b>"] = { "scroll_documentation_up", "fallback" },
+				["<C-f>"] = { "scroll_documentation_down", "fallback" },
+				["<Tab>"] = { "snippet_forward", "fallback" },
+				["<S-Tab>"] = { "snippet_backward", "fallback" },
+			},
+			appearance = {
+				nerd_font_variant = "mono",
+			},
+			completion = {
+				documentation = {
+					auto_show = true,
+					auto_show_delay_ms = 150,
+					window = { border = "rounded" },
+				},
+				menu = {
+					border = "rounded",
+					draw = {
+						treesitter = { "lsp" },
+					},
+				},
+				accept = {
+					auto_brackets = { enabled = true },
+				},
+			},
+			signature = {
+				enabled = true,
+				window = { border = "rounded" },
+			},
+			sources = {
+				default = { "lsp", "path", "snippets", "buffer" },
+			},
+			fuzzy = {
+				implementation = "prefer_rust_with_warning",
+			},
+		},
+	},
 }

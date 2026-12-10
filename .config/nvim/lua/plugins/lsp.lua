@@ -1,10 +1,13 @@
 return {
 	"neovim/nvim-lspconfig",
 	lazy = false,
-	dependencies = { "williamboman/mason.nvim" },
+	dependencies = {
+		"williamboman/mason.nvim",
+		"saghen/blink.cmp",
+	},
 
 	config = function()
-		local capabilities = require("cmp_nvim_lsp").default_capabilities()
+		local capabilities = require("blink.cmp").get_lsp_capabilities()
 
 		vim.lsp.config("*", {
 			capabilities = capabilities,
@@ -20,7 +23,7 @@ return {
 			settings = {
 				basedpyright = {
 					analysis = {
-						typeCheckingMode = "off",
+						typeCheckingMode = "basic",
 						autoSearchPaths = true,
 						useLibraryCodeForTypes = true,
 						diagnosticMode = "workspace",
@@ -31,8 +34,12 @@ return {
 
 		vim.lsp.enable({
 			"ts_ls",
+			"eslint",
+			"html",
+			"cssls",
 			"jsonls",
 			"basedpyright",
+			"ruff",
 			"lua_ls",
 			"clangd",
 		})
@@ -44,7 +51,6 @@ return {
 			Snacks.picker.lsp_definitions()
 		end, { desc = "LSP Go to Definition" })
 		-- go to references
-		--vim.keymap.set("n", "gr", vim.lsp.buf.references, {})
 		vim.keymap.set("n", "<leader>gr", function()
 			Snacks.picker.lsp_references()
 		end, { desc = "LSP References" })
@@ -52,5 +58,9 @@ return {
 		vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, { desc = "LSP Rename Symbol" })
 		-- get code actions
 		vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, { desc = "LSP Code Action" })
+		-- toggle inlay hints
+		vim.keymap.set("n", "<leader>uh", function()
+			vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled())
+		end, { desc = "Toggle Inlay Hints" })
 	end,
 }

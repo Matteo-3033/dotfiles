@@ -1,22 +1,30 @@
--- Style
-vim.cmd("set tabstop=4")
-vim.cmd("set softtabstop=4")
-vim.cmd("set shiftwidth=3")
-vim.cmd("set number relativenumber")
-vim.cmd("set cursorline")
-vim.cmd("set ignorecase")
-vim.cmd("set smartcase")
+-- Options
+vim.opt.tabstop = 4
+vim.opt.softtabstop = 4
+vim.opt.shiftwidth = 4
+vim.opt.expandtab = true
+vim.opt.autoindent = true
+vim.opt.smartindent = true
+vim.opt.shiftround = true
 
-vim.cmd("set ai")
-vim.cmd("set si")
-vim.cmd("set et")
-vim.cmd("set sr")
-vim.cmd("set sts=4")
-vim.cmd("set sw=4")
+vim.opt.number = true
+vim.opt.relativenumber = true
+vim.opt.cursorline = true
+vim.opt.signcolumn = "yes"
+vim.opt.scrolloff = 8
+vim.opt.termguicolors = true
+
+vim.opt.ignorecase = true
+vim.opt.smartcase = true
+vim.opt.inccommand = "split"
+
+vim.opt.splitright = true
+vim.opt.splitbelow = true
+vim.opt.undofile = true
+vim.opt.updatetime = 300
 
 vim.g.mapleader = " "
-
-vim.api.nvim_set_option("clipboard", "unnamed")
+vim.opt.clipboard = "unnamedplus"
 
 vim.g.python3_host_prog = "~/.local/share/nvim/python/bin/python"
 
@@ -26,16 +34,16 @@ if not string.find(vim.env.PATH, mason_bin, 1, true) then
 end
 
 -- Navigation
-vim.keymap.set("n", "<c-k>", ":wincmd k<CR>")
-vim.keymap.set("n", "<c-j>", ":wincmd j<CR>")
-vim.keymap.set("n", "<c-h>", ":wincmd h<CR>")
-vim.keymap.set("n", "<c-l>", ":wincmd l<CR>")
+vim.keymap.set("n", "<c-k>", ":wincmd k<CR>", { silent = true, desc = "Move to upper split" })
+vim.keymap.set("n", "<c-j>", ":wincmd j<CR>", { silent = true, desc = "Move to lower split" })
+vim.keymap.set("n", "<c-h>", ":wincmd h<CR>", { silent = true, desc = "Move to left split" })
+vim.keymap.set("n", "<c-l>", ":wincmd l<CR>", { silent = true, desc = "Move to right split" })
 vim.keymap.set("t", "<C-w>", "<C-\\><C-n><C-w>", { desc = "Window commands from terminal" })
 
-vim.cmd(":map <Up> <Nop>")
-vim.cmd(":map <Left> <Nop>")
-vim.cmd(":map <Right> <Nop>")
-vim.cmd(":map <Down> <Nop>")
+vim.keymap.set({ "n", "v" }, "<Up>", "<Nop>")
+vim.keymap.set({ "n", "v" }, "<Left>", "<Nop>")
+vim.keymap.set({ "n", "v" }, "<Right>", "<Nop>")
+vim.keymap.set({ "n", "v" }, "<Down>", "<Nop>")
 
 -- New line without entering insert mode
 vim.keymap.set("n", "<leader>o", "o<Esc>", { desc = "New line below" })
@@ -68,10 +76,10 @@ vim.keymap.set("i", "<C-Del>", delete_word_after, {
 	desc = "Delete word after cursor",
 })
 
--- Inline errors
+-- Inline diagnostics
 vim.diagnostic.config({
 	virtual_text = {
-		prefix = "●", -- e.g. '■', '▶', '»', or ""
+		prefix = "●",
 		spacing = 2,
 	},
 	signs = true,
