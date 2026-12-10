@@ -13,6 +13,7 @@ This repository includes configurations for the following programs:
 - **Alacritty / Kitty**: Terminal emulators
 - **Atuin**: Enhanced shell history database
 - **btop**: Resource monitor
+- **dust**: Intuitive disk usage analyzer (`depth = 1`, `reverse = true` by default)
 - **eza**: Modern replacement for `ls`
 - **fastfetch**: System information tool
 - **fzf**: Fuzzy finder shell integration
@@ -35,7 +36,7 @@ This repository includes configurations for the following programs:
 For full functionality across the shell, Yazi, and Neovim configurations:
 
 - **Core**: `git`, `stow`, `zsh`, a **Nerd Font**
-- **CLI & Search**: `ripgrep`, `fd`, `fzf`, `jq`, `lazygit`, `xclip`
+- **CLI & Search**: `ripgrep`, `fd`, `fzf`, `jq`, `lazygit`, `git-delta`, `dust`, `wl-clipboard`
 - **Build & Toolchains**: `gcc`, `unzip`, `python` (`pyenv`, `pyenv-virtualenv`), `nvm`, `rustup`
 - **Media & Previews (Yazi / Neovim)**: `ffmpeg`, `ffmpegthumbnailer`, `poppler`, `mpv`, `viu`, `exiftool`, `resvg`, `graphviz` (optional)
 
