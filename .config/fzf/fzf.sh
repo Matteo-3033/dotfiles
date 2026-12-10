@@ -3,12 +3,20 @@
 eval "$(fzf --zsh)"
 alias fzf=~/.config/fzf/fzf-tmux.sh
 
+export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
+export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
+
 export FZF_DEFAULT_OPTS='
   --height="40%" --layout="reverse"
   --prompt="> " --marker=">" --pointer="◆" --separator="─"
   --scrollbar="│"
   --info="inline"
-  --bind "ctrl-y:execute-silent(readlink -f {} | xclip -selection clipboard)"
+  --color="bg+:#313244,bg:#1e1e2e,spinner:#f5e0dc,hl:#f38ba8"
+  --color="fg:#cdd6f4,header:#f38ba8,info:#cba6f7,pointer:#f5e0dc"
+  --color="marker:#b4befe,fg+:#cdd6f4,prompt:#cba6f7,hl+:#f38ba8"
+  --color="selected-bg:#45475a,border:#6c7086,label:#cdd6f4"
+  --bind "alt-y:execute-silent(readlink -f {} | wl-copy)"
   --bind "ctrl-o:execute-silent(xdg-open {+})"
   --bind "ctrl-y:preview-up"
   --bind "ctrl-e:preview-down"
@@ -21,7 +29,7 @@ _fzf_comprun() {
   shift
 
   case "$command" in
-    cd)           fzf --preview 'tree -C {} | head -200'   "$@" ;;
+    cd)           fzf --preview 'eza --tree --color=always --icons=always {} | head -200' "$@" ;;
     export|unset) fzf --preview "eval 'echo \$'{}"         "$@" ;;
     ssh)          fzf --preview 'dig {}'                   "$@" ;;
 	git)          fzf --preview 'git diff --color=always {}' "$@" ;;
@@ -77,7 +85,7 @@ _fzf_complete_git() {
 	 --separator="─" \
 	 --scrollbar="│" \
 	 --no-info \
-	 --bind "ctrl-y:execute-silent(readlink -f {} | xclip -selection clipboard)" \
+	 --bind "alt-y:execute-silent(readlink -f {} | wl-copy)" \
 	 --ansi \
      --no-sort \
 	 --reverse \

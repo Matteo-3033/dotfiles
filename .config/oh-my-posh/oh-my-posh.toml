@@ -3,12 +3,12 @@ version = 3
 final_space = true
 
 [palette]
-  green = '#5fff5f'
-  grey = '#cccccc'
-  orange = '#ffaf00'
-  red = '#ff5f5f'
-  white = '#ffffff'
-  yellow = '#ffff5f'
+  green = '#a6e3a1'
+  grey = '#bac2de'
+  orange = '#fab387'
+  red = '#f38ba8'
+  white = '#cdd6f4'
+  yellow = '#f9e2af'
 
 [secondary_prompt]
   template = '❯❯ '
@@ -93,7 +93,7 @@ final_space = true
       cache_duration = 'none'
 
   [[blocks.segments]]
-    template = ' via <p:yellow> {{ .Full }} ({{ if .Venv }}{{ .Venv }}{{ end }})</>'
+    template = ' via <p:yellow> {{ .Full }}{{ if .Venv }} ({{ .Venv }}){{ end }}</>'
     foreground = 'p:grey'
     background = 'transparent'
     type = 'python'
